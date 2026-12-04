@@ -84,7 +84,7 @@ h1 {
 .caption {
     font-size: 1rem;
     color: #98744b;
-    margin-top: 10px;
+    margin-top: 2px;
 }
 
 /* ของตกแต่งลอย */
@@ -222,13 +222,16 @@ for (let i = 0; i < 45; i++) {
     document.body.appendChild(item);
 }
 
-/* เพลงเล่นวนทุก 20 วินาที */
+/* เพลงเล่นเพียง 20 วินาทีแล้วหยุด */
 const music = document.getElementById('bgMusic');
 
+let musicStopped = false;
+
 music.addEventListener('timeupdate', function () {
-    if (music.currentTime >= 20) {
-        music.currentTime = 0;
-        music.play().catch(() => {});
+    if (music.currentTime >= 20 && !musicStopped) {
+        musicStopped = true;
+        music.pause();
+        music.currentTime = 20;
     }
 });
 
@@ -239,15 +242,22 @@ window.addEventListener('load', function () {
 
     music.play().catch(() => {
 
-        // หากเบราว์เซอร์ไม่อนุญาตให้เล่นอัตโนมัติ
-        // ให้เริ่มเล่นเมื่อผู้ใช้แตะหรือคลิกหน้าจอ
+        /* หากเบราว์เซอร์บล็อก Autoplay
+           ให้แตะหน้าจอหนึ่งครั้งเพื่อเริ่มเพลง */
 
         function playMusic() {
-            music.play().catch(() => {});
+            if (!musicStopped) {
+                music.play().catch(() => {});
+            }
         }
 
-        document.addEventListener('click', playMusic, { once: true });
-        document.addEventListener('touchstart', playMusic, { once: true });
+        document.addEventListener('click', playMusic, {
+            once: true
+        });
+
+        document.addEventListener('touchstart', playMusic, {
+            once: true
+        });
 
     });
 
